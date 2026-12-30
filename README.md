@@ -1,0 +1,64 @@
+# Finding an edge
+
+An interactive investing course for people who learn by doing. 49 lessons cover types of investing, insider buying, company analysis, technical analysis, arbitrage, options and risk. Each has a chart to work with, a decision to make and a short quiz.
+
+It also includes four tools:
+
+- **Insider filings explorer:** shows what company insiders reported buying, why people look at it and what it cannot tell you. A separate experiment lets you test a rule on a past, invented group.
+- **Chart lab:** draws indicators and tests a trading rule against simply holding, with recent years hidden until you finish tuning.
+- **Deal calculator:** turns a takeover price into the odds the market sees.
+- **Trade journal:** asks for your reasoning before a trade, then shows how each kind of idea has turned out so far.
+
+**For education only. Not investment advice. Not affiliated with the SEC.**
+
+## Run it
+
+You need Python 3.9 or newer. There is nothing to install.
+
+    python3 tools/sample_data.py
+    python3 -m http.server 8000
+
+Then open http://localhost:8000.
+
+## Where the data comes from
+
+- **Prices are invented.** `tools/sample_data.py` builds a made-up market with made-up companies. It is numbered in years, not calendar dates, so nobody mistakes it for a track record. Free price sources do not allow republishing, and an invented market does not have that problem.
+- **Insider filings** come from the SEC's public [insider transactions data sets](https://www.sec.gov/data-research/sec-markets-data/insider-transactions-data-sets). `tools/sec_insiders.py` turns one into `public/insiders.json`, uses corrected filings where it can match them, links every purchase to its filing and leaves out people's names. Without that file, the explorer uses invented filings and says so.
+- **Interest rates** in one lesson are real, from the [US Treasury](https://home.treasury.gov/resource-center/data-chart-center/interest-rates/TextView?type=daily_treasury_yield_curve) (`tools/treasury.py`).
+- **Facts about real companies** in the lessons are real. Most are dated and link to a filing, a study or a news report.
+
+Run `tools/sample_data.py --force` after changing anything in `public/`.
+
+## Rules for new lessons
+
+- Explain; never recommend. No "buy", "sell" or "top picks", and no ranking of current companies.
+- No promised results. Show costs, losses and when an idea fails.
+- Real people appear only as a public record describes them, by role where possible, with a link. Never suggest wrongdoing that a court or regulator has not established.
+- Every figure about the real world needs a date and a source that allows it to be quoted.
+
+## How it works
+
+- Plain HTML, CSS and JavaScript, with no framework or build step. Charts are drawn as SVG in `js/charts.js`.
+- **Lessons:** each is a `LESSON({...})` call in `js/lessons/`, listed in `js/syllabus.js`. `js/dates.js` says what data each lesson uses and from when.
+- **Backtests** only act on the day after a signal, so they cannot use information early.
+- **Progress** stays in the reader's browser. There are no accounts and no tracking. Readers can back up and restore it.
+- **Claude:** the site holds no API key. Readers take a ready-made question to their own Claude account.
+- **Offline:** `sw.js` keeps a copy of the site, and browsers can install it as an app.
+
+## Tests
+
+    python3 tests/test_sec_insiders.py
+    python3 tests/test_build_site.py
+    node tests/site.test.js
+
+## Publish
+
+In Settings > Pages, set Source to "GitHub Actions". Then open Actions > Test and publish > Run workflow. `tools/build_site.py` collects the files and stops if the data is not the invented market.
+
+## Found a mistake?
+
+Open an issue with the page and what looks wrong. If it concerns a real person or company, please link to the source.
+
+## Credits
+
+Libre Franklin font, SIL Open Font License (`fonts/OFL.txt`).

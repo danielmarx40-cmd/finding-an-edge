@@ -1,0 +1,2 @@
+{"name":"Finding an edge","short_name":"Edge","description":"A free, interactive investing course with an invented market to practice on. For education only.","start_url":"./","scope":"./","display":"standalone","background_color":"#ffe9df","theme_color":"#0d7680","categories":["education","finance"],
+"icons":[{"src":"icons/icon-192.png","sizes":"192x192","type":"image/png"},{"src":"icons/icon-512.png","sizes":"512x512","type":"image/png"},{"src":"icons/icon-512.png","sizes":"512x512","type":"image/png","purpose":"maskable"}]}
