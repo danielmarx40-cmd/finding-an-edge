@@ -1,0 +1,37 @@
+# Tests every change. Publishing is separate and manual: Actions > Test and publish > Run workflow.
+# The published copy uses an invented market, plus public SEC and Treasury data from public/.
+name: Test and publish
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 tests/test_sec_insiders.py
+      - run: python3 tests/test_build_site.py
+      - run: python3 tools/sample_data.py
+      - run: node tests/site.test.js
+      - name: Collect the site files
+        if: github.event_name == 'workflow_dispatch'
+        run: python3 tools/build_site.py --repo "$GITHUB_REPOSITORY"
+      - uses: actions/upload-pages-artifact@v3
+        if: github.event_name == 'workflow_dispatch'
+  publish:
+    if: github.event_name == 'workflow_dispatch'
+    needs: test
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - id: deploy
+        uses: actions/deploy-pages@v4
