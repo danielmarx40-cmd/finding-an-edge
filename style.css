@@ -39,6 +39,7 @@ main{padding-bottom:72px}main>.wrap{padding-top:28px}
 .toolset{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(300px,100%),1fr));gap:16px}
 .toolset a{background:var(--surface);color:var(--ink);text-decoration:none;border-radius:8px;overflow:hidden;display:flex;flex-direction:column;border:1px solid var(--line)}.toolset a:hover{outline:3px solid var(--claret)}
 .toolset svg{width:100%;height:auto;background:var(--sunk);display:block}.toolset div{padding:14px 18px 18px;line-height:1.4}.toolset b{display:block;font-size:1.15rem;margin-bottom:4px}.toolset span{font-size:.95rem;color:var(--ink2)}
+details+h2,details+h3{margin-top:18px}.group{margin:30px 0 14px;font-size:1.3rem}.group:first-child{margin-top:0}
 /* lesson */
 .lhead{background:var(--band);color:#fff;padding-block:clamp(24px,4vw,46px)}.lhead .wrap{padding-block:0}.lhead h1{margin:0 0 10px;max-width:20ch}.lhead p{margin:0;font-size:1.16rem;max-width:56ch;line-height:1.45}.lhead a{color:#fff;font-weight:600;font-size:.95rem;display:inline-block;padding:4px 0;margin-bottom:10px}
 .page{display:grid;grid-template-columns:minmax(0,1fr) 270px;gap:36px;align-items:start}
