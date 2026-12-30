@@ -1,0 +1,12 @@
+# Local settings and leftovers
+.claude/
+__pycache__/
+*.tmp
+_site/
+.DS_Store
+
+# The site's data, made by tools/sample_data.py. A private copy may hold prices that must not be republished.
+data/
+
+# The author's own tools and notes for a private copy. Not part of this project.
+private/
