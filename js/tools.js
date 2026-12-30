@@ -1,4 +1,4 @@
-// Tools: chart lab, deal calculator, trade journal. Each takes the page element to fill.
+// Tools: chart lab, deal calculator, trade journal. More are in practice.js. Each takes the page element to fill.
 const sec=(...k)=>el('section',{class:'sec'},...k);
 const field=(id,label,attrs={},cls)=>{const i=attrs.tag==='textarea'?el('textarea',{id,rows:2,...attrs,tag:null}):el('input',{id,type:'text',...attrs});return{node:el('div',{class:cls||null},el('label',{class:'fld',for:id},label),i),i}};
 const TOOLS=[

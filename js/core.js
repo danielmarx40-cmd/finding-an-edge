@@ -57,7 +57,7 @@ async function checkOwner(){try{OWNER=!!await(await window.claude?.use('user'))?
 // ---- saved state: browser first, then the private database when signed in ----
 const KEY='findingEdge.v1';
 const LISTS={topics:'topic',trades:'trade'}; // state list -> field name in the database
-let STATE={done:{},topics:[],trades:[],weights:null,last:null,quiz:{},resetAt:0}; // last: lesson and section you stopped at; quiz: answers in unfinished quizzes
+let STATE={done:{},topics:[],trades:[],weights:null,last:null,quiz:{},review:{},rounds:[],resetAt:0}; // last: lesson and section you stopped at; quiz: answers in unfinished quizzes; review: when each question is next due; rounds: practice market results
 // Another tab or the installed app may have saved since this page loaded, so read again before relying on STATE.
 const reload=()=>{try{STATE={...STATE,...JSON.parse(localStorage.getItem(KEY)||'{}')}}catch{}};
 reload();
@@ -66,13 +66,15 @@ let STORE=null;
 const saveLocal=()=>{try{localStorage.setItem(KEY,JSON.stringify(STATE))}catch{}};
 let writing=Promise.resolve();
 const queue=f=>writing=writing.then(f).catch(()=>{});
-function saveProgress(){saveLocal();if(STORE)queue(async()=>{const v=(await STORE.doc('progress').get()).data?.();if(v)mergeProgress(v);saveLocal();const{done,weights,last,quiz,resetAt}=STATE;await STORE.doc('progress').set({done,weights,last,quiz,resetAt})})}
+function saveProgress(){saveLocal();if(STORE)queue(async()=>{const v=(await STORE.doc('progress').get()).data?.();if(v)mergeProgress(v);saveLocal();const{done,weights,last,quiz,review,rounds,resetAt}=STATE;await STORE.doc('progress').set({done,weights,last,quiz,review,rounds,resetAt})})}
 // Combine progress from another device. The newest "Reset progress" wins over anything finished before it.
 function mergeProgress(v){
   const theirs=v.resetAt||0,mine=STATE.resetAt||0;STATE.weights=STATE.weights||v.weights||null;if(theirs<mine)return;
-  if(theirs>mine)Object.assign(STATE,{done:{},quiz:{},last:null,resetAt:theirs});
-  STATE.done={...STATE.done,...v.done};if((v.last?.at||0)>(STATE.last?.at||0))STATE.last=v.last;STATE.quiz={...v.quiz,...STATE.quiz};for(const k in STATE.done)delete STATE.quiz[k];
+  if(theirs>mine)Object.assign(STATE,{done:{},quiz:{},review:{},rounds:[],last:null,resetAt:theirs});
+  STATE.done={...STATE.done,...v.done};if((v.last?.at||0)>(STATE.last?.at||0))STATE.last=v.last;STATE.quiz={...v.quiz,...STATE.quiz};for(const k in STATE.done)delete STATE.quiz[k];mergePractice(v);
 }
+// For each review question the latest answer wins. Rounds are added together.
+function mergePractice(v){for(const[k,r]of Object.entries(v.review||{}))if(!STATE.review[k]||r[2]>STATE.review[k][2])STATE.review[k]=r;const seen=new Set(STATE.rounds.map(r=>r.at));STATE.rounds=[...STATE.rounds,...(v.rounds||[]).filter(r=>!seen.has(r.at))].sort((a,b)=>a.at-b.at).slice(-200)}
 const push=(list,t)=>STORE&&queue(async()=>{const sent=JSON.stringify({...t,synced:true});await STORE.doc(t.id).set({[LISTS[list]]:sent});t.synced=true;saveLocal()});
 function saveItem(list,t){t.synced=false;const i=STATE[list].findIndex(x=>x.id===t.id);i<0?STATE[list].push(t):STATE[list][i]=t;saveLocal();push(list,t)}
 function dropItem(list,id){STATE[list]=STATE[list].filter(t=>t.id!==id);delete STATE.done[id];saveProgress();if(STORE)queue(()=>STORE.doc(id).delete())}
