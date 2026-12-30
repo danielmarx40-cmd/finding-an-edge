@@ -2,12 +2,17 @@
 
 An interactive investing course for people who learn by doing. 49 lessons cover types of investing, insider buying, company analysis, technical analysis, arbitrage, options and risk. Each has a chart to work with, a decision to make and a short quiz.
 
-It also includes four tools:
+It also includes nine tools:
 
 - **Insider filings explorer:** shows what company insiders reported buying, why people look at it and what it cannot tell you. A separate experiment lets you test a rule on a past, invented group.
 - **Chart lab:** draws indicators and tests a trading rule against simply holding, with recent years hidden until you finish tuning.
 - **Deal calculator:** turns a takeover price into the odds the market sees.
 - **Trade journal:** asks for your reasoning before a trade, then shows how each kind of idea has turned out so far.
+- **Practice market:** hides a chart's name and dates, lets you trade it week by week, then compares your timing with the same moves made at other times.
+- **Options builder:** combines up to four parts and shows gains, losses, break-evens and the effect of time and volatility.
+- **Portfolio lab:** blends funds and shows the falls, the waits and which part caused the risk.
+- **Long-run calculator:** shows a range of results for regular saving after fees and inflation.
+- **Review:** brings back questions from finished lessons at growing intervals.
 
 **For education only. Not investment advice. Not affiliated with the SEC.**
 
