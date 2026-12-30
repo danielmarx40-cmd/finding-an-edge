@@ -6,7 +6,7 @@ const TOOLS=[
  ['lab','Chart lab','Draw indicators on ten stocks and test a trading rule against simply holding.','M8 36L28 22L44 30L66 10L84 20L112 6M8 42L112 18'],
  ['deal','Deal calculator','Turn a takeover price into odds, a yearly return and a loss if it fails.','M10 38H50V26H70V12H110M10 12H110'],
  ['journal','Trade journal','Plan a trade before you make it, and see how each kind of idea has turned out so far.','M34 6H86V42H34ZM44 16H76M44 24H76M44 32H62']];
-const toolCards=()=>el('div',{class:'toolset'},TOOLS.map(([id,n,d,p])=>el('a',{href:'#'+id,html:`<svg viewBox="0 0 120 48" aria-hidden="true"><path d="${p}" fill="none" stroke="var(--claret)" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/></svg><div><b>${n}</b><span>${d}</span></div>`})));
+const toolCards=()=>el('div',{},[['Learn by playing',t=>t[0]==='market'||GAMES.some(g=>g.id===t[0])],['Look things up and build',t=>['screener','lab','deal','builder','mix','plan'].includes(t[0])],['Keep track of yourself',t=>['journal','review'].includes(t[0])]].map(([h,f])=>[el('h3',{class:'group'},h),el('div',{class:'toolset'},TOOLS.filter(f).map(([id,n,d,p])=>el('a',{href:'#'+id,html:`<svg viewBox="0 0 120 48" aria-hidden="true"><path d="${p}" fill="none" stroke="var(--claret)" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/></svg><div><b>${n}</b><span>${d}</span></div>`})))]).flat());
 
 function labPage(main){
   let sym='AAPL',over='ma',rule='ma',held=false,vals={};const chart=el('div'),test=el('div'),ctl=el('div'),all=el('div');

@@ -36,7 +36,7 @@ let sideFill=null;
 const layout=(main,id)=>{const art=el('div'),side=el('nav',{class:'side','aria-label':'Lessons in this track'}),t=trackList().find(t=>t.items.some(x=>x.id===id));sideFill=()=>{const T=trackList().find(t=>t.items.some(x=>x.id===id));if(T)side.replaceChildren(el('h2',{},T.title),...T.items.map(x=>itemLink(x,x.id===id)))};sideFill();main.append(wrap(el('div',{class:'page'},art,side)));return{art,track:t}};
 function planned(main,id){const p=planOf(id),t=STATE.topics.find(t=>t.id===id)||{id:'topic-'+id,plan:id,title:p.title,why:p.sub};main.append(head(t.title,p?.sub||t.why||'A topic you saved.',['#home','All lessons']));const{art}=layout(main,id);
   art.append(sec(el('p',{},'Claude can turn this idea into a full lesson with its own interactive visual.'),writer(t,()=>route()),el('p',{class:'note'},'Uses your own Claude account. Lessons written this way are not checked by anyone, so confirm important facts.')))}
-const toolLink=id=>{const t=TOOLS.find(t=>t[0]===TOOL_FOR[id]);return t?sec(el('h2',{},'Try it yourself'),el('p',{},t[2]),el('a',{class:'btn',href:'#'+t[0]},'Open the '+t[1].toLowerCase())):''};
+const toolLink=id=>{const T=TOOLS.filter(t=>t[0]===TOOL_FOR[id]||GAMES.some(g=>g.id===t[0]&&g.lessons.includes(id)));return T.length?sec(el('h2',{},'Try it yourself'),...T.map((t,i)=>el('div',{style:i?'border-top:1px solid var(--line);padding-top:16px;margin-top:16px':null},el('p',{},t[2]),el('a',{class:'btn',href:'#'+t[0]},t[1])))):''};
 function lesson(main,L){
   main.append(head(L.title,L.sub,['#home','All lessons']));const{art}=layout(main,L.id);
   art.append(el('div',{class:'idea'},L.idea.map(p=>el('p',{},p)),L.topic?el('p',{class:'note'},'Written by Claude at your request and not checked.'+(L.topic.searched===false?' It was written without web search.':'')):null));
@@ -63,6 +63,7 @@ const PAGES={
  about:['About, data and privacy','Where the numbers come from, how old they are, and what this site knows about you.',m=>aboutPage(m)],
  saved:['Your saved progress','What the course remembers about you, and how to keep it safe. There is no account to make.',m=>savedPage(m)],
  add:['Add a topic','Anything you hear about and want to understand. Claude can write it now in the same format as the other lessons, or you can save the idea for later.',m=>addPage(m)]};
+for(const g of GAMES)PAGES[g.id]=gamePage(g);
 const isTool=id=>TOOLS.some(t=>t[0]===id);
 // Remember the lesson and the section being read, and return to it when continuing.
 let untrack=null;
@@ -80,4 +81,4 @@ addEventListener('hashchange',route);
   route();
   // The owner's own topics appear once claude.ai confirms who is looking. Built-in lessons and tools are left alone, so nothing in progress is lost.
   if(await checkOwner()){const at=location.hash.slice(1);document.querySelector('.top nav a[href="#add"]').hidden=false;if(at==='add'||!LESSONS.some(l=>l.id===at)&&!Object.hasOwn(PAGES,at)&&!document.activeElement?.matches('input'))route()}
-  const snap=()=>JSON.stringify([STATE.last?.id,STATE.done,STATE.topics.length,STATE.trades.length,STATE.rounds.length,Object.keys(STATE.review).length]),before=snap();if(await connectStore()&&snap()!==before){meter();if(location.hash==='#market')refreshRounds?.();if((['','#home','#journal','#saved'].includes(location.hash)||location.hash==='#review'&&!$('#main .opts'))&&!document.activeElement?.matches('input,textarea,select'))route()}})();
+  const snap=()=>JSON.stringify([STATE.last?.id,STATE.done,STATE.topics.length,STATE.trades.length,STATE.rounds.length,STATE.plays.length,Object.keys(STATE.review).length]),before=snap();if(await connectStore()&&snap()!==before){meter();if(isTool(location.hash.slice(1)))refreshRounds?.();if((['','#home','#journal','#saved'].includes(location.hash)||location.hash==='#review'&&!$('#main .opts'))&&!document.activeElement?.matches('input,textarea,select'))route()}})();
