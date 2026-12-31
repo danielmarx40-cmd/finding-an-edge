@@ -18,7 +18,7 @@ const button=(t,on,c='btn primary',a={})=>el('button',{class:c,...a,on:{click:on
 const plural=(n,one,many=one+'s')=>`${n.toLocaleString('en-US')} ${n===1?one:many}`;
 
 // Saved results: {at, g: game id, s: score from 0 to 100}. The newest 400 are kept.
-const playsOf=id=>STATE.plays.filter(p=>p.g===id);
+const playsOf=id=>STATE.plays.filter(p=>p.g===id||id==='detective'&&p.g==='accounts'); // that game was briefly saved under a lesson's name
 function savePlay(id,score){reload();STATE.plays=[...STATE.plays,{at:Date.now(),g:id,s:Math.round(clamp(score,0,100))}].slice(-400);saveProgress()}
 // A section with the reader's record. Call .add(score) once when a round ends. note says what the score measures.
 function gameRecord(id,note){
