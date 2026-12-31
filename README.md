@@ -81,6 +81,10 @@ In Settings > Pages, set Source to "GitHub Actions". Then open Actions > Test an
 
 Open an issue with the page and what looks wrong. If it concerns a real person or company, please link to the source.
 
-## Credits
+## Credits and licenses
 
-Libre Franklin font, SIL Open Font License (`fonts/OFL.txt`).
+- **Font:** Libre Franklin, copyright The Libre Franklin Project Authors, SIL Open Font License 1.1 (`fonts/OFL.txt`). Keep that file next to the font.
+- **Random numbers:** the repeatable generator is Mulberry32 by Tommy Ettinger, dedicated to the public domain (CC0 1.0).
+- **Data:** SEC filings, which the SEC says may be copied and redistributed, and US Treasury interest rates. Neither agency has reviewed or approved this project.
+- **Names:** S&P 500, Dow Jones, Nasdaq, VIX, Claude and other names belong to their owners and are used only to describe them.
+- **This project's own code, lessons and drawings:** no open-source license has been chosen yet, so the usual copyright applies. Please ask before reusing them elsewhere.
