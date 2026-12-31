@@ -9,8 +9,9 @@ const corr=(a,b)=>{const n=a.length,ma=a.reduce((x,y)=>x+y,0)/n,mb=b.reduce((x,y
 // Hold when want[i] is true, starting the NEXT day (a signal at today's close cannot earn today's move). cost is % per trade.
 function backtest(px,want,cost=0){let v=1,pos=0,trades=0,days=0;const curve=[1];for(let i=1;i<px.length;i++){const w=want[i-1]?1:0;if(w!==pos){v*=1-cost/100;trades++;pos=w}if(pos){v*=px[i]/px[i-1];days++}curve.push(v)}return{curve,trades,exposure:days/(px.length-1)*100}}
 const cagr=(end,days)=>(end**(365.25/days)-1)*100;
+// bad: why these settings make no sense for the rule, or empty when they do.
 const RULES={
- ma:{n:'Moving-average cross',p:[['fast','Fast average (days)',5,100,5,50],['slow','Slow average (days)',20,300,10,200]],want:(c,v)=>{const f=sma(c,v.fast),s=sma(c,v.slow);return c.map((_,i)=>s[i]!=null&&f[i]>s[i])}},
+ ma:{n:'Moving-average cross',bad:v=>v.fast>=v.slow?'The fast average must use fewer days than the slow one.':'',p:[['fast','Fast average (days)',5,100,5,50],['slow','Slow average (days)',20,300,10,200]],want:(c,v)=>{const f=sma(c,v.fast),s=sma(c,v.slow);return c.map((_,i)=>s[i]!=null&&f[i]>s[i])}},
  rsi:{n:'Buy oversold (RSI)',p:[['buy','Buy when RSI falls below',10,45,1,30],['sell','Sell when RSI rises above',50,90,1,60]],want:(c,v)=>{const r=rsi(c);let on=false;return r.map(x=>{if(x!=null){if(x<v.buy)on=true;else if(x>v.sell)on=false}return on})}},
  brk:{n:'Breakout',p:[['hi','Buy at a new high of (days)',20,250,5,100],['lo','Sell at a new low of (days)',10,150,5,50]],want:(c,v)=>{let on=false;return c.map((x,i)=>{if(i>=v.hi&&x>=Math.max(...c.slice(i-v.hi,i)))on=true;else if(i>=v.lo&&x<=Math.min(...c.slice(i-v.lo,i)))on=false;return on})}},
  mom:{n:'Momentum',p:[['look','Hold if up over the past (days)',20,300,10,250]],want:(c,v)=>c.map((x,i)=>i>=v.look&&x>c[i-v.look])}};

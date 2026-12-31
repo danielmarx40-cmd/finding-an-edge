@@ -140,6 +140,8 @@ const GAPS=[1,3,7,21,60],todayNo=()=>Math.floor((Date.now()-new Date().getTimezo
 const reviewAfter=(old,right,today)=>{const s=right?Math.min((old?old[0]:-1)+1,GAPS.length-1):0;return[s,today+GAPS[s],Date.now()]};
 const reviewAll=done=>LESSONS.filter(l=>!done||done[l.id]).flatMap(l=>[...l.quiz.map((q,i)=>({id:`${l.id}~${i}`,l,q:q.q,o:q.o,a:q.a,why:q.why})),{id:`${l.id}~c`,l,q:l.call.setup,o:l.call.options,a:l.call.best,why:l.call.why}]);
 // Overdue questions first, then ones never reviewed.
+// The link on the home page; empty when nothing is waiting.
+const dueNote=()=>{const n=reviewDue(STATE.review,todayNo()).length;return n?`${n} review question${n>1?'s':''} ready`:''};
 const reviewDue=(R,today)=>reviewAll(STATE.done).filter(c=>!R[c.id]||R[c.id][1]<=today).sort((a,b)=>(R[a.id]?.[1]??1e9)-(R[b.id]?.[1]??1e9));
 function reviewPage(main){
   const box=el('div'),top=el('div');
