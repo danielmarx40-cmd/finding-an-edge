@@ -40,7 +40,7 @@ function lineChart(o){
       const near=ss.map((s,i)=>({s,i,p:s.pts.reduce((a,b)=>Math.abs(b[0]-x)<Math.abs(a[0]-x)?b:a)})),cx=sx(near[0].p[0]);
       hair.setAttribute('x1',cx);hair.setAttribute('x2',cx);hair.setAttribute('visibility','visible');
       tip.replaceChildren(el('b',{},xf(near[0].p[0])),...near.map(q=>el('div',{},q.s.n+': '+yf(q.p[1]))));tip.hidden=false;tip.style.left=cx>W/2?'auto':cx+12+'px';tip.style.right=cx>W/2?W-cx+12+'px':'auto'};
-    svg.onpointerleave=()=>{hair.setAttribute('visibility','hidden');tip.hidden=true};
+    svg.onpointerdown=svg.onpointermove;svg.onpointercancel=()=>{hair.setAttribute('visibility','hidden');tip.hidden=true};svg.onpointerleave=e=>{if(e?.pointerType!=='touch')svg.onpointercancel()}; // a tap keeps the value on screen
   };
   const tip=el('div',{class:'tip',hidden:true});box.append(tip);RO.observe(box);
   const m=ss[0].pts,step=Math.max(1,Math.floor(m.length/10)),rows=m.filter((_,i)=>i%step===0||i===m.length-1).map(p=>[xf(p[0]),...ss.map(s=>{const q=s.pts.find(z=>z[0]===p[0]);return q?yf(q[1]):'–'})]);
@@ -59,10 +59,10 @@ function barChart(o){
     g+=`<line x1="0" x2="${W}" y1="${sy(0)}" y2="${sy(0)}" stroke="var(--ink2)"/>`;
     (o.vlines||[]).forEach(v=>{const x=v.i*bw,end=x>W*.6;g+=`<line x1="${x}" x2="${x}" y1="0" y2="${H-Bm}" stroke="var(--ink)" stroke-width="2"/><text class="k" x="${x+(end?-6:6)}" y="13" text-anchor="${end?'end':'start'}">${esc(v.t)}</text>`});
     box.querySelector('svg')?.remove();box.insertAdjacentHTML('afterbegin',`<svg height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(o.aria)}">${g}</svg>`);
-    fitText(box,W);const svg=$('svg',box);svg.onpointermove=e=>{const px=e.clientX-svg.getBoundingClientRect().left,b=B[clamp(Math.floor(px/bw),0,B.length-1)];tip.textContent=(b.note||b.l)+': '+yf(b.v);tip.hidden=false;tip.style.left=px>W/2?'auto':px+12+'px';tip.style.right=px>W/2?W-px+12+'px':'auto'};svg.onpointerleave=()=>tip.hidden=true};
+    fitText(box,W);const svg=$('svg',box);svg.onpointermove=e=>{const px=e.clientX-svg.getBoundingClientRect().left,b=B[clamp(Math.floor(px/bw),0,B.length-1)];tip.textContent=(b.note||b.l)+': '+yf(b.v);tip.hidden=false;tip.style.left=px>W/2?'auto':px+12+'px';tip.style.right=px>W/2?W-px+12+'px':'auto'};svg.onpointerdown=svg.onpointermove;svg.onpointercancel=()=>tip.hidden=true;svg.onpointerleave=e=>{if(e.pointerType!=='touch')tip.hidden=true}};
   const tip=el('div',{class:'tip',hidden:true});box.append(tip);RO.observe(box);
   return el('div',{},box,table([o.xname||'Group',o.yname||'Value'],B.map(b=>[b.note||b.l,yf(b.v)])));
 }
 function histogram(vals,{from,to,step,yname='Count',mark,aria,unit='%'}){const bars=[];for(let x=from;x<to;x+=step){const last=x+step>=to,first=x===from;bars.push({l:(first?'≤':last?'≥':'')+(first?x+step:x),v:vals.filter(v=>(first||v>=x)&&(last||v<x+step)).length,c:mark!=null&&x>=mark?'var(--s1)':'var(--s2)',note:first?`Below ${x+step}${unit}`:last?`${x}${unit} or more`:`${x} to ${x+step}${unit}`})}return barChart({bars,aria,yname,xname:'Range'})}
 // horizontal bars: [[label, value, text, color]]
-const hbars=(rows,max)=>{const m=max||Math.max(...rows.map(r=>Math.abs(r[1])),1e-9);return el('div',{class:'hb'},rows.flatMap(r=>[el('span',{},r[0]),el('div',{},el('i',{style:`width:${clamp(Math.abs(r[1])/m*70,0,70)}%;background:${r[3]||'var(--s1)'}`}),r[2]??String(r[1]))]))};
+const hbars=(rows,max)=>{const m=max||Math.max(...rows.map(r=>Math.abs(r[1])),1e-9);return el('div',{class:'hb'},rows.flatMap(r=>[el('span',{},r[0]),el('div',{},el('i',{style:`width:calc(${clamp(Math.abs(r[1])/m*100,0,100)}% * var(--hb));background:${r[3]||'var(--s1)'}`}),r[2]??String(r[1]))]))};
